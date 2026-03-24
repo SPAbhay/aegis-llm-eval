@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vllm
+  template:
+    metadata:
+      labels:
+        app: vllm
+    spec:
+      containers:
+      - name: vllm-container
+        # We use a tiny echo server that mimics a REST API receiving requests
+        image: mendhak/http-https-echo:32
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: "100m"    # 1/10th of a CPU core
+            memory: "128Mi" # 128 MB of RAM
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-service
+spec:
+  selector:
+    app: vllm
+  ports:
+    - protocol: TCP
+      port: 8000        # The port our agents will call (vLLM default)
+      targetPort: 8080  # The port the container is actually listening on

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: senior-critic
+spec:
+  replicas: 1  # Ensures we only have ONE pod running 
+  selector:
+    matchLabels:
+      app: senior-critic
+  template:
+    metadata:
+      labels:
+        app: senior-critic
+    spec:
+      containers:
+      - name: critic-agent
+        image: senior-critic:v5
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8000 # The door for Prometheus 
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1" # Forces logs to appear instantly
